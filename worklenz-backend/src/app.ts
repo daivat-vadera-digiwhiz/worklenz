@@ -611,6 +611,14 @@ if (isProduction()) {
     express.static(path.join(__dirname, "build"), {
       maxAge: "1y",
       etag: false,
+      setHeaders: (res, filePath) => {
+        // Only /assets files have content hashes. Everything else (index.html,
+        // env-config.js, locales) must be revalidated so new deploys are picked up.
+        const relativePath = path.relative(path.join(__dirname, "build"), filePath);
+        if (!relativePath.startsWith(`assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "no-cache");
+        }
+      },
     }),
   );
 

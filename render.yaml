@@ -1,0 +1,56 @@
+# Free demo deployment: one Render web service (API + frontend) and a Neon database.
+# Steps: see RENDER_DEMO.md. Not intended for production use.
+services:
+  - type: web
+    name: worklenz-demo
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: 'off'
+    buildCommand: bash scripts/render/build.sh
+    startCommand: bash scripts/render/start.sh
+    envVars:
+      - key: NODE_VERSION
+        value: 22.20.0
+      # Neon connection details. Use the direct host (without "-pooler").
+      - key: DB_HOST
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_PORT
+        value: 5432
+      - key: DB_MAX_CLIENTS
+        value: 8
+      - key: PGSSLMODE
+        value: verify-full
+      - key: SESSION_NAME
+        value: worklenz.sid
+      - key: SESSION_COOKIE_SECURE
+        value: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: ENCRYPTION_SALT
+        generateValue: true
+      - key: WORKLENZ_DEPLOYMENT_MODE
+        value: self_hosted
+      # Uploads go to Render's temporary disk and are lost on restart or sleep.
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: ENABLE_EMAIL_CRONJOBS
+        value: false
+      - key: ENABLE_RECURRING_JOBS
+        value: true
+      - key: RECURRING_JOBS_INTERVAL
+        value: 0 11 * * *
+      - key: WORKLENZ_TELEMETRY_ENABLED
+        value: false
