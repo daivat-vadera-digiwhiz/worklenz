@@ -227,7 +227,7 @@ const TaskDrawerTimeLog = ({
   return (
     <Flex vertical justify="space-between" style={{ width: '100%', height: '78vh' }}>
       <Flex vertical>
-        <Flex align="center" justify="space-between" style={{ width: '100%' }}>
+        <Flex align="center" justify="space-between" gap={8} wrap="wrap" style={{ width: '100%' }}>
           <Flex gap={12} align="center">
             <Typography.Text type="secondary">
               {t('taskTimeLogTab.totalLogged', { defaultValue: 'Total Logged' })}: {totalTimeText}

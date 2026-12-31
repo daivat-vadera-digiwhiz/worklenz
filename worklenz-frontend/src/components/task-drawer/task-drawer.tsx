@@ -94,7 +94,7 @@ const TaskDrawer = () => {
   useEffect(() => {
     if (!showTaskDrawer || !targetDrawerTab || !selectedTaskId) return;
 
-    if (isSoftwareProject) {
+    if (isSoftwareProject && targetDrawerTab === 'activityLog') {
       dispatch(setTargetDrawerTab(null));
       return;
     }
@@ -295,10 +295,17 @@ const TaskDrawer = () => {
     },
   ];
 
+  // Software issues have no Activity Log tab.
+  const visibleTabItems = isSoftwareProject
+    ? tabItems.filter(item => item?.key !== 'activityLog')
+    : tabItems;
+  // The drawer can move from a general task to a software issue while Activity Log is open.
+  const currentTab = isSoftwareProject && activeTab === 'activityLog' ? 'info' : activeTab;
+
   const renderFooter = () => {
     if (taskAccessDenied) return null;
-    if (activeTab === 'info' || isSoftwareProject) return <InfoTabFooter />;
-    if (activeTab === 'timeLog') {
+    if (currentTab === 'info') return <InfoTabFooter />;
+    if (currentTab === 'timeLog') {
       if (isTaskReadOnly) return null;
       if (timeLogEditing.isEditing) {
         return (
@@ -352,7 +359,7 @@ const TaskDrawer = () => {
         padding: 0,
         overflow: 'auto',
         height:
-          activeTab === 'timeLog' && timeLogEditing.isEditing
+          currentTab === 'timeLog' && timeLogEditing.isEditing
             ? 'calc(100% - 220px)'
             : 'calc(100% - 180px)',
       },
@@ -361,7 +368,7 @@ const TaskDrawer = () => {
         width: '100%',
         height: 'auto',
         boxSizing: 'border-box' as const,
-        overflow: activeTab === 'timeLog' ? 'visible' : 'hidden',
+        overflow: currentTab === 'timeLog' ? 'visible' : 'hidden',
       },
     },
   };
@@ -410,11 +417,12 @@ const TaskDrawer = () => {
             />
 
             <div style={{ padding: '0 24px' }}>
-              {isSoftwareProject ? (
-                <TaskDrawerInfoTab t={t} canCreateTask={canCreateTask} isGuest={isTaskReadOnly} />
-              ) : (
-                <Tabs type="card" items={tabItems} onChange={handleTabChange} activeKey={activeTab} />
-              )}
+              <Tabs
+                type="card"
+                items={visibleTabItems}
+                onChange={handleTabChange}
+                activeKey={currentTab}
+              />
             </div>
           </>
         )}

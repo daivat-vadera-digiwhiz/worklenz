@@ -703,10 +703,10 @@ const TaskDrawerInfoTab = ({ t, canCreateTask, isGuest }: TaskDrawerInfoTabProps
     <Skeleton active loading={loadingTask}>
       <div
         className="task-drawer-info-tab-drop-zone"
-        onDragEnter={isSoftwareProject ? undefined : handleTabDragEnter}
-        onDragOver={isSoftwareProject ? undefined : handleTabDragOver}
-        onDragLeave={isSoftwareProject ? undefined : handleTabDragLeave}
-        onDrop={isSoftwareProject ? undefined : handleTabDrop}
+        onDragEnter={isGuest ? undefined : handleTabDragEnter}
+        onDragOver={isGuest ? undefined : handleTabDragOver}
+        onDragLeave={isGuest ? undefined : handleTabDragLeave}
+        onDrop={isGuest ? undefined : handleTabDrop}
       >
         {isTabDragOver && (
           <div className="task-drawer-info-tab-drop-overlay">
@@ -732,6 +732,7 @@ const SOFTWARE_SECTION_ORDER = [
   'description',
   'details',
   'customFields',
+  'attachments',
   'development',
   'comments',
 ];

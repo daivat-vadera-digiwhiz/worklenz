@@ -222,6 +222,7 @@ const TaskDetailsForm = ({ taskFormViewModel = null, canCreateTask = true, isGue
           {priorityField}
           {task && <TaskDrawerLabels task={task} t={t} isGuest={isReadOnly} />}
           {task && <TaskDrawerStoryPoints task={task} disabled={isReadOnly} />}
+          {task && <TaskDrawerEstimation t={t} task={task} form={form} disabled={isReadOnly} />}
           {task && <TaskDrawerBlocked task={task} disabled={isReadOnly} />}
         </Form>
       </ConfigProvider>

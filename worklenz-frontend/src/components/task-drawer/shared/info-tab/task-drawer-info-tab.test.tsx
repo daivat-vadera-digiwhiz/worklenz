@@ -13,6 +13,7 @@ const mockDrawerState = vi.hoisted(() => ({
   selectedTaskId: 'task-1' as string | null,
   loadingTask: false,
   projectId: 'project-1' as string | null,
+  projectType: 'general',
   taskFormViewModel: {
     task: { id: 'task-1', name: 'Test task', task_level: 0, sub_tasks_count: 0 },
   } as unknown,
@@ -28,13 +29,17 @@ vi.mock('./comments/task-comments', () => ({ default: () => <div data-testid="ta
 vi.mock('./details/task-drawer-custom-fields/task-drawer-custom-fields', () => ({
   default: () => <div data-testid="task-custom-fields" />,
 }));
+vi.mock('./TaskDrawerDevelopment', () => ({ default: () => <div data-testid="task-development" /> }));
 vi.mock('./mentioned-in-docs', () => ({ default: () => <div data-testid="mentioned-in-docs" /> }));
 
 vi.mock('@/hooks/useAppSelector', () => ({
   useAppSelector: (selector: (state: unknown) => unknown) =>
     selector({
       themeReducer: { mode: 'light' },
-      projectReducer: { projectId: mockDrawerState.projectId },
+      projectReducer: {
+        projectId: mockDrawerState.projectId,
+        project: { project_type: mockDrawerState.projectType },
+      },
       taskDrawerReducer: {
         loadingTask: mockDrawerState.loadingTask,
         selectedTaskId: mockDrawerState.selectedTaskId,
@@ -124,6 +129,7 @@ describe('TaskDrawerInfoTab', () => {
     mockDrawerState.selectedTaskId = 'task-1';
     mockDrawerState.loadingTask = false;
     mockDrawerState.projectId = 'project-1';
+    mockDrawerState.projectType = 'general';
     mockDrawerState.taskFormViewModel = {
       task: { id: 'task-1', name: 'Test task', task_level: 0, sub_tasks_count: 0 },
     };
@@ -263,5 +269,47 @@ describe('TaskDrawerInfoTab', () => {
     rerender(<MemoryRouter><TaskDrawerInfoTab t={t} canCreateTask /></MemoryRouter>);
 
     await waitFor(() => expect(screen.getByLabelText('Preview attachment existing-file.png')).toBeInTheDocument());
+  });
+
+  describe('software projects', () => {
+    beforeEach(() => {
+      mockDrawerState.projectType = 'software';
+    });
+
+    it('shows the Attachments section', async () => {
+      render(<MemoryRouter><TaskDrawerInfoTab t={t} canCreateTask /></MemoryRouter>);
+
+      expect(await screen.findByText('Attachments')).toBeInTheDocument();
+      expect(screen.queryByText('Sub Tasks')).not.toBeInTheDocument();
+    });
+
+    it('uploads files dropped on the ticket', async () => {
+      const { container } = render(<MemoryRouter><TaskDrawerInfoTab t={t} canCreateTask /></MemoryRouter>);
+      const file = new File(['content'], 'dropped.txt', { type: 'text/plain' });
+
+      fireEvent.drop(container.querySelector('.task-drawer-info-tab-drop-zone') as HTMLElement, {
+        dataTransfer: { files: [file] },
+      });
+
+      await waitFor(() =>
+        expect(taskAttachmentsApiService.presignTaskAttachment).toHaveBeenCalledWith(
+          'task-1',
+          'project-1',
+          'dropped.txt',
+          file.size,
+          'text/plain'
+        )
+      );
+    });
+
+    it('ignores files dropped by a view-only user', () => {
+      const { container } = render(<MemoryRouter><TaskDrawerInfoTab t={t} canCreateTask isGuest /></MemoryRouter>);
+
+      fireEvent.drop(container.querySelector('.task-drawer-info-tab-drop-zone') as HTMLElement, {
+        dataTransfer: { files: [new File(['content'], 'dropped.txt')] },
+      });
+
+      expect(taskAttachmentsApiService.presignTaskAttachment).not.toHaveBeenCalled();
+    });
   });
 });
